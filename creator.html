@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="QuizCraft Creator Studio - Build custom quizzes with live 3D preview, custom timers, and instant export.">
+  <title>QuizCraft - Quiz Maker Studio</title>
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div class="app-wrapper">
+    <div id="global-header-container"></div>
+
+    <main id="creator-page-container">
+      
+      <div class="creator-header">
+        <div class="creator-title-area">
+          <h2 id="creator-heading-title" style="font-size: 1.8rem; font-weight: 800;">Quiz Creator Studio</h2>
+          <p style="color: var(--text-muted); font-size: 0.9rem;">Design custom questions, set options, add explanations, and preview in live 3D.</p>
+        </div>
+        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+          <button class="btn btn-secondary btn-sm" id="btn-sample-template">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Add Sample Question
+          </button>
+          <a href="index.html" class="btn btn-secondary btn-sm">
+            <i class="fa-solid fa-arrow-left"></i> Dashboard
+          </a>
+          <button class="btn btn-primary" id="creator-save-btn">
+            <i class="fa-solid fa-floppy-disk"></i> Save Quiz
+          </button>
+        </div>
+      </div>
+
+      <div class="creator-grid">
+        
+        <!-- Sidebar: Config & Live 3D Preview -->
+        <div class="creator-sidebar">
+          
+          <!-- Quiz Configuration Card -->
+          <div class="creator-card tilt-card">
+            <div class="creator-card-title">
+              <i class="fa-solid fa-sliders"></i> Quiz Configuration
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="quiz-title-input">Quiz Title *</label>
+              <input type="text" id="quiz-title-input" class="input-field" placeholder="e.g. Advanced Web Security" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="quiz-desc-input">Description</label>
+              <textarea id="quiz-desc-input" class="form-textarea" placeholder="Briefly describe what this quiz covers..."></textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="quiz-category-select">Category</label>
+              <select id="quiz-category-select" class="form-select">
+                <option value="technology">Technology & Coding</option>
+                <option value="science">Science & Space</option>
+                <option value="entertainment">Entertainment & Pop Culture</option>
+                <option value="general">General Knowledge</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="quiz-difficulty-select">Difficulty</label>
+              <select id="quiz-difficulty-select" class="form-select">
+                <option value="easy">Easy (15 sec / q)</option>
+                <option value="medium" selected>Medium (20 sec / q)</option>
+                <option value="hard">Hard (30 sec / q)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Icon Badge</label>
+              <div class="icon-picker-grid" id="icon-picker">
+                <div class="icon-option selected" data-icon="⚡">⚡</div>
+                <div class="icon-option" data-icon="🚀">🚀</div>
+                <div class="icon-option" data-icon="🧠">🧠</div>
+                <div class="icon-option" data-icon="🎬">🎬</div>
+                <div class="icon-option" data-icon="🌐">🌐</div>
+                <div class="icon-option" data-icon="🏆">🏆</div>
+                <div class="icon-option" data-icon="🔬">🔬</div>
+                <div class="icon-option" data-icon="💻">💻</div>
+                <div class="icon-option" data-icon="🎨">🎨</div>
+                <div class="icon-option" data-icon="🎮">🎮</div>
+                <div class="icon-option" data-icon="📚">📚</div>
+                <div class="icon-option" data-icon="🧩">🧩</div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="quiz-timer-input">Seconds Per Question</label>
+              <input type="number" id="quiz-timer-input" class="input-field" value="20" min="5" max="120">
+            </div>
+          </div>
+
+          <!-- Live 3D Preview Drawer -->
+          <div class="live-preview-box tilt-card">
+            <div style="font-size: 0.85rem; font-weight: 700; color: var(--primary-light); text-transform: uppercase; margin-bottom: 0.75rem; display: flex; align-items: center; justify-content: space-between;">
+              <span><i class="fa-solid fa-eye"></i> Live 3D Preview</span>
+              <span id="preview-badge" style="background: rgba(99,102,241,0.2); padding: 2px 8px; border-radius: 99px;">Q1</span>
+            </div>
+
+            <h4 id="prev-question-title" style="font-size: 1.1rem; font-weight: 700; color: var(--text-main); margin-bottom: 1rem;">Question preview will appear here...</h4>
+
+            <div id="prev-options-list" style="display: flex; flex-direction: column; gap: 0.5rem;">
+              <div class="option-card" style="padding: 0.6rem 0.9rem; font-size: 0.88rem;">
+                <span>A. Option 1</span>
+              </div>
+              <div class="option-card" style="padding: 0.6rem 0.9rem; font-size: 0.88rem;">
+                <span>B. Option 2</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Question Builder Area -->
+        <div class="questions-builder-container">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+            <h3 style="font-size: 1.2rem; font-weight: 700;">Questions (<span id="question-count-label">0</span>)</h3>
+            <button class="btn btn-accent btn-sm" id="add-question-btn">
+              <i class="fa-solid fa-plus"></i> Add Question
+            </button>
+          </div>
+
+          <div id="questions-list-builder" style="display: flex; flex-direction: column; gap: 1.5rem;">
+            <!-- Dynamically rendered cards -->
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+
+  <script src="js/quizzes.js"></script>
+  <script src="js/3d-bg.js"></script>
+  <script src="js/shared.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      window.shared.renderHeader('creator');
+
+      let questions = [
+        createEmptyQ(),
+        createEmptyQ()
+      ];
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const editId = urlParams.get('edit');
+      let quizzes = window.shared.getQuizzes();
+
+      if (editId) {
+        const target = quizzes.find(q => q.id === editId);
+        if (target) {
+          document.getElementById('creator-heading-title').textContent = "Edit Quiz";
+          document.getElementById('quiz-title-input').value = target.title;
+          document.getElementById('quiz-desc-input').value = target.description || '';
+          document.getElementById('quiz-category-select').value = target.category || 'technology';
+          document.getElementById('quiz-difficulty-select').value = target.difficulty || 'medium';
+          document.getElementById('quiz-timer-input').value = target.timeLimitPerQuestion || 20;
+
+          document.querySelectorAll('.icon-option').forEach(el => {
+            if (el.dataset.icon === target.icon) el.classList.add('selected');
+            else el.classList.remove('selected');
+          });
+
+          questions = JSON.parse(JSON.stringify(target.questions || []));
+        }
+      }
+
+      function createEmptyQ() {
+        return {
+          id: 'q-' + Date.now() + '-' + Math.random().toString(36).substr(2, 4),
+          text: '',
+          options: ['', '', '', ''],
+          correctIndex: 0,
+          explanation: '',
+          points: 10
+        };
+      }
+
+      function renderBuilder() {
+        document.getElementById('question-count-label').textContent = questions.length;
+        const listContainer = document.getElementById('questions-list-builder');
+        listContainer.innerHTML = '';
+
+        const letters = ['A', 'B', 'C', 'D'];
+
+        questions.forEach((q, qIdx) => {
+          const card = document.createElement('div');
+          card.className = 'question-creator-card';
+          card.dataset.qidx = qIdx;
+
+          card.innerHTML = `
+            <div class="question-card-header">
+              <div class="question-number-badge">Question ${qIdx + 1}</div>
+              <button class="btn btn-danger btn-sm btn-del-q" data-qidx="${qIdx}">
+                <i class="fa-solid fa-trash"></i> Delete
+              </button>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Question Text *</label>
+              <input type="text" class="input-field q-txt" data-idx="${qIdx}" placeholder="e.g. What is the complexity of Quicksort?" value="${window.shared.escapeHTML(q.text)}">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Options (Click letter to select CORRECT answer) *</label>
+              <div class="options-builder-grid">
+                ${q.options.map((opt, oIdx) => `
+                  <div class="option-input-wrapper ${q.correctIndex === oIdx ? 'correct-selected' : ''}" id="opt-wrap-${qIdx}-${oIdx}">
+                    <input type="radio" name="rad-${qIdx}" id="r-${qIdx}-${oIdx}" class="correct-radio" ${q.correctIndex === oIdx ? 'checked' : ''}>
+                    <label for="r-${qIdx}-${oIdx}" class="correct-radio-label rad-lbl" data-qidx="${qIdx}" data-oidx="${oIdx}">${letters[oIdx]}</label>
+                    <input type="text" class="option-input-field q-opt" data-qidx="${qIdx}" data-oidx="${oIdx}" placeholder="Option ${letters[oIdx]}" value="${window.shared.escapeHTML(opt)}">
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-top: 1rem;">
+              <label class="form-label">Explanation (Optional)</label>
+              <input type="text" class="input-field q-exp" data-idx="${qIdx}" placeholder="Explain correct answer..." value="${window.shared.escapeHTML(q.explanation || '')}">
+            </div>
+          `;
+
+          // Focus event updates Live Preview Card
+          card.addEventListener('focusin', () => updateLivePreview(qIdx));
+          listContainer.appendChild(card);
+        });
+
+        // Event listeners without destroying DOM while typing
+        listContainer.querySelectorAll('.btn-del-q').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            const idx = parseInt(e.currentTarget.dataset.qidx);
+            if (questions.length <= 1) {
+              window.shared.showToast('Quiz must have at least 1 question.', 'danger');
+              return;
+            }
+            questions.splice(idx, 1);
+            renderBuilder();
+            updateLivePreview(0);
+          });
+        });
+
+        listContainer.querySelectorAll('.rad-lbl').forEach(lbl => {
+          lbl.addEventListener('click', (e) => {
+            const qidx = parseInt(e.currentTarget.dataset.qidx);
+            const oidx = parseInt(e.currentTarget.dataset.oidx);
+            questions[qidx].correctIndex = oidx;
+            
+            for (let i = 0; i < 4; i++) {
+              const wrap = document.getElementById(`opt-wrap-${qidx}-${i}`);
+              if (wrap) {
+                if (i === oidx) wrap.classList.add('correct-selected');
+                else wrap.classList.remove('correct-selected');
+              }
+            }
+            updateLivePreview(qidx);
+          });
+        });
+
+        listContainer.querySelectorAll('.q-txt').forEach(inp => {
+          inp.addEventListener('input', (e) => {
+            const qidx = parseInt(e.target.dataset.idx);
+            questions[qidx].text = e.target.value;
+            updateLivePreview(qidx);
+          });
+        });
+
+        listContainer.querySelectorAll('.q-opt').forEach(inp => {
+          inp.addEventListener('input', (e) => {
+            const qidx = parseInt(e.target.dataset.qidx);
+            const oidx = parseInt(e.target.dataset.oidx);
+            questions[qidx].options[oidx] = e.target.value;
+            updateLivePreview(qidx);
+          });
+        });
+
+        listContainer.querySelectorAll('.q-exp').forEach(inp => {
+          inp.addEventListener('input', (e) => {
+            const qidx = parseInt(e.target.dataset.idx);
+            questions[qidx].explanation = e.target.value;
+          });
+        });
+
+        updateLivePreview(0);
+      }
+
+      function updateLivePreview(qIdx) {
+        if (!questions[qIdx]) return;
+        const q = questions[qIdx];
+        const letters = ['A', 'B', 'C', 'D'];
+
+        document.getElementById('preview-badge').textContent = `Q${qIdx + 1}`;
+        document.getElementById('prev-question-title').textContent = q.text.trim() || `(Question ${qIdx + 1} Prompt)`;
+
+        const optList = document.getElementById('prev-options-list');
+        optList.innerHTML = '';
+
+        q.options.forEach((optText, oIdx) => {
+          const div = document.createElement('div');
+          const isCorrect = q.correctIndex === oIdx;
+          div.className = `option-card ${isCorrect ? 'correct' : ''}`;
+          div.style.cssText = "padding: 0.6rem 0.9rem; font-size: 0.88rem;";
+          div.innerHTML = `
+            <span><strong>${letters[oIdx]}.</strong> ${optText ? window.shared.escapeHTML(optText) : `Option ${letters[oIdx]}`}</span>
+            ${isCorrect ? '<i class="fa-solid fa-check" style="color: var(--success);"></i>' : ''}
+          `;
+          optList.appendChild(div);
+        });
+      }
+
+      document.getElementById('btn-sample-template').addEventListener('click', () => {
+        questions.push({
+          id: 'q-' + Date.now(),
+          text: "Which HTML5 element is used to render 2D/3D graphics dynamically via JavaScript?",
+          options: ["<canvas>", "<svg>", "<graphics>", "<video>"],
+          correctIndex: 0,
+          explanation: "The <canvas> element provides a resolution-dependent bitmap area for dynamic graphics rendering.",
+          points: 10
+        });
+        renderBuilder();
+        window.shared.showToast('Sample Question added!', 'info');
+      });
+
+      document.getElementById('icon-picker').addEventListener('click', (e) => {
+        const opt = e.target.closest('.icon-option');
+        if (opt) {
+          document.querySelectorAll('.icon-option').forEach(el => el.classList.remove('selected'));
+          opt.classList.add('selected');
+        }
+      });
+
+      document.getElementById('add-question-btn').addEventListener('click', () => {
+        questions.push(createEmptyQ());
+        renderBuilder();
+        updateLivePreview(questions.length - 1);
+      });
+
+      document.getElementById('creator-save-btn').addEventListener('click', () => {
+        const title = document.getElementById('quiz-title-input').value.trim();
+        const description = document.getElementById('quiz-desc-input').value.trim();
+        const category = document.getElementById('quiz-category-select').value;
+        const difficulty = document.getElementById('quiz-difficulty-select').value;
+        const timeLimitPerQuestion = parseInt(document.getElementById('quiz-timer-input').value) || 20;
+
+        const selIcon = document.querySelector('.icon-option.selected');
+        const icon = selIcon ? selIcon.dataset.icon : '⚡';
+
+        if (!title) {
+          window.shared.showToast('Please enter a Quiz Title.', 'danger');
+          return;
+        }
+
+        for (let i = 0; i < questions.length; i++) {
+          if (!questions[i].text.trim()) {
+            window.shared.showToast(`Question ${i + 1} text cannot be empty.`, 'danger');
+            return;
+          }
+          for (let j = 0; j < 4; j++) {
+            if (!questions[i].options[j].trim()) {
+              window.shared.showToast(`Question ${i + 1}, Option ${j + 1} cannot be empty.`, 'danger');
+              return;
+            }
+          }
+        }
+
+        let customList = JSON.parse(localStorage.getItem('quizcraft_custom_quizzes') || '[]');
+
+        if (editId) {
+          const idx = customList.findIndex(q => q.id === editId);
+          if (idx >= 0) {
+            customList[idx] = { id: editId, title, description, category, difficulty, timeLimitPerQuestion, icon, isBuiltIn: false, questions };
+          }
+        } else {
+          customList.push({
+            id: 'quiz-custom-' + Date.now(),
+            title, description, category, difficulty, timeLimitPerQuestion, icon, isBuiltIn: false, questions
+          });
+        }
+
+        localStorage.setItem('quizcraft_custom_quizzes', JSON.stringify(customList));
+        window.shared.unlockAchievement('quiz_creator', 'Master Quiz Creator', 'Created a custom quiz in Quiz Studio', '🎨');
+        window.shared.showToast('Quiz saved successfully!', 'success');
+        setTimeout(() => window.location.href = 'index.html', 1000);
+      });
+
+      renderBuilder();
+    });
+  </script>
+</body>
+</html>

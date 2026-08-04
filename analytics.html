@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="QuizCraft Analytics & Achievements Center - Track accuracy trends, category mastery, and unlock achievement trophies.">
+  <title>QuizCraft - Performance Analytics & Achievements</title>
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div class="app-wrapper">
+    <div id="global-header-container"></div>
+
+    <main id="analytics-page-container">
+      
+      <div class="hero-banner tilt-card" style="padding: 2.5rem 1.5rem; margin-bottom: 2rem;">
+        <div class="hero-badge">
+          <i class="fa-solid fa-chart-pie"></i> Learning Performance & Trophies
+        </div>
+        <h1 class="hero-title" style="font-size: 2.4rem;">Your Learning <span>Analytics Hub</span></h1>
+        <p class="hero-subtitle" style="font-size: 1rem; margin-bottom: 1.5rem;">
+          Track your accuracy trends across subjects, unlock achievement trophies, and level up your knowledge.
+        </p>
+
+        <div class="hero-stats">
+          <div class="stat-item">
+            <div class="stat-value" id="an-total-attempts">0</div>
+            <div class="stat-label">Quiz Attempts</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value" id="an-avg-accuracy">0%</div>
+            <div class="stat-label">Average Accuracy</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value" id="an-unlocked-badges">0 / 5</div>
+            <div class="stat-label">Trophies Unlocked</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GRID LAYOUT FOR MASTERY & BADGES -->
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+        
+        <!-- Category Mastery Section -->
+        <div class="tilt-card" style="background: var(--bg-card); backdrop-filter: blur(20px); border: 1px solid var(--border-glass); border-radius: var(--radius-xl); padding: 1.75rem;">
+          <h3 style="font-size: 1.3rem; font-weight: 800; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.6rem;">
+            <i class="fa-solid fa-graduation-cap" style="color: var(--primary-light);"></i> Category Mastery Breakdown
+          </h3>
+
+          <div style="display: flex; flex-direction: column; gap: 1.25rem;" id="mastery-categories-list">
+            
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: 0.9rem; font-weight: 700; margin-bottom: 0.3rem;">
+                <span>⚡ Technology & Coding</span>
+                <span id="cat-tech-val">0%</span>
+              </div>
+              <div class="mastery-progress-bar">
+                <div class="mastery-progress-fill" id="cat-tech-fill"></div>
+              </div>
+            </div>
+
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: 0.9rem; font-weight: 700; margin-bottom: 0.3rem;">
+                <span>🚀 Science & Space</span>
+                <span id="cat-sci-val">0%</span>
+              </div>
+              <div class="mastery-progress-bar">
+                <div class="mastery-progress-fill" id="cat-sci-fill" style="background: var(--gradient-primary);"></div>
+              </div>
+            </div>
+
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: 0.9rem; font-weight: 700; margin-bottom: 0.3rem;">
+                <span>🎬 Entertainment & Pop Culture</span>
+                <span id="cat-ent-val">0%</span>
+              </div>
+              <div class="mastery-progress-bar">
+                <div class="mastery-progress-fill" id="cat-ent-fill" style="background: var(--gradient-gold);"></div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Attempt History Summary -->
+        <div class="tilt-card" style="background: var(--bg-card); backdrop-filter: blur(20px); border: 1px solid var(--border-glass); border-radius: var(--radius-xl); padding: 1.75rem;">
+          <h3 style="font-size: 1.3rem; font-weight: 800; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.6rem;">
+            <i class="fa-solid fa-clock-rotate-left" style="color: var(--success);"></i> High Scores & History
+          </h3>
+
+          <div id="high-scores-list" style="display: flex; flex-direction: column; gap: 0.85rem; max-height: 240px; overflow-y: auto; padding-right: 4px;">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ACHIEVEMENTS TROPHIES SECTION -->
+      <div style="background: var(--bg-card); backdrop-filter: blur(20px); border: 1px solid var(--border-glass); border-radius: var(--radius-xl); padding: 2rem;">
+        <h3 style="font-size: 1.4rem; font-weight: 800; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.6rem;">
+          <i class="fa-solid fa-trophy" style="color: #fbbf24;"></i> Achievement Trophies
+        </h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">Earn trophies by taking quizzes, building custom content, and mastering study flashcards.</p>
+
+        <div class="achievements-grid" id="achievements-grid-container">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script src="js/quizzes.js"></script>
+  <script src="js/3d-bg.js"></script>
+  <script src="js/shared.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      window.shared.renderHeader('analytics');
+
+      const highScores = JSON.parse(localStorage.getItem('quizcraft_high_scores') || '{}');
+      const achievements = window.shared.achievements;
+      const quizzes = window.shared.getQuizzes();
+
+      // Stats Calculation
+      const attemptsCount = Object.keys(highScores).length;
+      document.getElementById('an-total-attempts').textContent = attemptsCount;
+
+      let totalPct = 0;
+      Object.values(highScores).forEach(h => totalPct += (h.percentage || 0));
+      const avgPct = attemptsCount > 0 ? Math.round(totalPct / attemptsCount) : 0;
+      document.getElementById('an-avg-accuracy').textContent = `${avgPct}%`;
+
+      // Check automatically unlocked achievements
+      if (attemptsCount >= 1) {
+        window.shared.unlockAchievement('first_quiz', 'First Steps', 'Completed your 1st quiz attempt', '🎯');
+      }
+      if (attemptsCount >= 5) {
+        window.shared.unlockAchievement('quiz_master', 'Quiz Veteran', 'Completed 5 or more quiz attempts', '🏆');
+      }
+      Object.values(highScores).forEach(h => {
+        if (h.percentage === 100) {
+          window.shared.unlockAchievement('perfect_score', 'Perfectionist', 'Scored 100% accuracy on a quiz', '🌟');
+        }
+      });
+
+      // Category Mastery Calculation
+      const catMap = { technology: [], science: [], entertainment: [] };
+      Object.keys(highScores).forEach(quizId => {
+        const q = quizzes.find(x => x.id === quizId);
+        if (q && catMap[q.category]) {
+          catMap[q.category].push(highScores[quizId].percentage);
+        }
+      });
+
+      function calcCatAvg(arr) {
+        if (arr.length === 0) return 0;
+        return Math.round(arr.reduce((a, b) => a + b, 0) / arr.length);
+      }
+
+      const techAvg = calcCatAvg(catMap.technology);
+      const sciAvg = calcCatAvg(catMap.science);
+      const entAvg = calcCatAvg(catMap.entertainment);
+
+      document.getElementById('cat-tech-val').textContent = `${techAvg}%`;
+      document.getElementById('cat-tech-fill').style.width = `${techAvg}%`;
+
+      document.getElementById('cat-sci-val').textContent = `${sciAvg}%`;
+      document.getElementById('cat-sci-fill').style.width = `${sciAvg}%`;
+
+      document.getElementById('cat-ent-val').textContent = `${entAvg}%`;
+      document.getElementById('cat-ent-fill').style.width = `${entAvg}%`;
+
+      // Render High Scores History
+      const hsList = document.getElementById('high-scores-list');
+      hsList.innerHTML = '';
+
+      if (Object.keys(highScores).length === 0) {
+        hsList.innerHTML = `<div style="color: var(--text-muted); font-size: 0.9rem;">No quiz attempts recorded yet. Play a quiz to log your stats!</div>`;
+      } else {
+        Object.keys(highScores).forEach(qId => {
+          const record = highScores[qId];
+          const quizObj = quizzes.find(x => x.id === qId);
+          const title = quizObj ? quizObj.title : qId;
+
+          const item = document.createElement('div');
+          item.style.cssText = "display: flex; justify-content: space-between; align-items: center; padding: 0.6rem 0.9rem; background: rgba(255,255,255,0.03); border: 1px solid var(--border-glass); border-radius: var(--radius-md); font-size: 0.9rem;";
+          item.innerHTML = `
+            <div style="font-weight: 600;">${quizObj ? quizObj.icon : '⚡'} ${title}</div>
+            <div style="font-weight: 700; color: #fbbf24;">${record.percentage}% (${record.score} pts)</div>
+          `;
+          hsList.appendChild(item);
+        });
+      }
+
+      // Render Badges Grid
+      const defaultBadges = [
+        { key: 'first_quiz', title: 'First Steps', desc: 'Complete your 1st quiz attempt', icon: '🎯' },
+        { key: 'perfect_score', title: 'Perfectionist', desc: 'Score 100% accuracy on a quiz', icon: '🌟' },
+        { key: 'study_master', title: 'Flashcard Scholar', desc: 'Master 10 study flashcards', icon: '🧠' },
+        { key: 'quiz_creator', title: 'Master Quiz Creator', desc: 'Build a custom quiz in Quiz Studio', icon: '🎨' },
+        { key: 'quiz_master', title: 'Quiz Veteran', desc: 'Complete 5 or more quiz attempts', icon: '🏆' }
+      ];
+
+      let unlockedCount = 0;
+      const badgesContainer = document.getElementById('achievements-grid-container');
+      badgesContainer.innerHTML = '';
+
+      defaultBadges.forEach(badgeDef => {
+        const isUnlocked = achievements[badgeDef.key] && achievements[badgeDef.key].unlocked;
+        if (isUnlocked) unlockedCount++;
+
+        const card = document.createElement('div');
+        card.className = `achievement-card tilt-card ${isUnlocked ? 'unlocked' : ''}`;
+        card.innerHTML = `
+          <div class="achievement-icon-box">${badgeDef.icon}</div>
+          <div>
+            <div class="achievement-title">${badgeDef.title} ${isUnlocked ? '✓' : ''}</div>
+            <div class="achievement-desc">${badgeDef.desc}</div>
+          </div>
+        `;
+        badgesContainer.appendChild(card);
+      });
+
+      document.getElementById('an-unlocked-badges').textContent = `${unlockedCount} / ${defaultBadges.length}`;
+    });
+  </script>
+</body>
+</html>

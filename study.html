@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="QuizCraft 3D Flashcard Study Mode - Master quiz concepts with smooth 3D card flip animations and self-assessment tracking.">
+  <title>QuizCraft - 3D Flashcard Study Mode</title>
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div class="app-wrapper">
+    <div id="global-header-container"></div>
+
+    <main id="study-page-container">
+      
+      <div class="hero-banner tilt-card" style="padding: 2rem 1.5rem; margin-bottom: 2rem;">
+        <div class="hero-badge">
+          <i class="fa-solid fa-layer-group"></i> Interactive 3D Study Flashcards
+        </div>
+        <h1 class="hero-title" style="font-size: 2.2rem;">Flip, Learn & <span>Master Concepts</span></h1>
+        <p class="hero-subtitle" style="font-size: 1rem; margin-bottom: 1rem;">
+          Click the card or press <kbd>Space</kbd> to flip between Question and Answer. Use <kbd>←</kbd> <kbd>→</kbd> arrow keys to navigate.
+        </p>
+
+        <!-- Deck Selector -->
+        <div style="max-width: 420px; margin: 0 auto; display: flex; gap: 0.75rem; align-items: center;">
+          <select id="study-deck-select" class="form-select">
+            <!-- Dynamically populated -->
+          </select>
+        </div>
+      </div>
+
+      <!-- Flashcard Deck Statistics Bar -->
+      <div style="display: flex; justify-content: space-between; align-items: center; max-width: 680px; margin: 0 auto 1rem auto; padding: 0 0.5rem; font-size: 0.9rem; font-weight: 600; color: var(--text-muted);">
+        <div>Card <strong id="study-current-num" style="color: var(--text-main);">1</strong> of <strong id="study-total-num">5</strong></div>
+        <div style="display: flex; gap: 1.25rem;">
+          <span style="color: var(--success);"><i class="fa-solid fa-circle-check"></i> Mastered: <strong id="study-mastered-count">0</strong></span>
+          <span style="color: var(--warning);"><i class="fa-solid fa-rotate"></i> Reviewing: <strong id="study-review-count">0</strong></span>
+        </div>
+      </div>
+
+      <!-- 3D FLASHCARD CONTAINER -->
+      <div class="flashcard-wrapper" id="flashcard-wrapper">
+        <div class="flashcard-3d" id="flashcard-3d">
+          
+          <!-- Front Face (Question) -->
+          <div class="flashcard-face flashcard-front">
+            <div class="flashcard-header">
+              <span><i class="fa-solid fa-circle-question"></i> Question Prompt</span>
+              <span id="flashcard-category-tag">Web Dev</span>
+            </div>
+            
+            <div class="flashcard-content">
+              <div class="flashcard-question-text" id="fc-question-text">
+                Click to reveal answer...
+              </div>
+            </div>
+
+            <div class="flashcard-footer-tip">
+              <i class="fa-solid fa-rotate-left"></i> Click card or press Spacebar to Flip
+            </div>
+          </div>
+
+          <!-- Back Face (Answer & Explanation) -->
+          <div class="flashcard-face flashcard-back">
+            <div class="flashcard-header" style="color: var(--success);">
+              <span><i class="fa-solid fa-circle-check"></i> Correct Answer</span>
+              <span>Explanation</span>
+            </div>
+            
+            <div class="flashcard-content">
+              <div class="flashcard-hint-text" id="fc-answer-text">
+                Answer Choice
+              </div>
+              <div class="flashcard-explanation-text" id="fc-explanation-text">
+                Explanation text goes here...
+              </div>
+            </div>
+
+            <div class="flashcard-footer-tip">
+              <i class="fa-solid fa-rotate-left"></i> Click to flip back to question
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- FLASHCARD CONTROLS -->
+      <div style="display: flex; justify-content: center; align-items: center; gap: 1rem; margin-top: 1.5rem; flex-wrap: wrap;">
+        <button class="btn btn-secondary" id="fc-prev-btn">
+          <i class="fa-solid fa-arrow-left"></i> Previous
+        </button>
+
+        <button class="btn btn-danger" id="fc-review-btn">
+          <i class="fa-solid fa-xmark"></i> Needs Practice
+        </button>
+
+        <button class="btn btn-accent" id="fc-flip-btn">
+          <i class="fa-solid fa-rotate"></i> Flip Card
+        </button>
+
+        <button class="btn btn-primary" id="fc-gotit-btn" style="background: var(--success); border-color: transparent;">
+          <i class="fa-solid fa-check"></i> Got It! Mastered
+        </button>
+
+        <button class="btn btn-secondary" id="fc-next-btn">
+          Next <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+
+    </main>
+  </div>
+
+  <script src="js/quizzes.js"></script>
+  <script src="js/3d-bg.js"></script>
+  <script src="js/shared.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      window.shared.renderHeader('study');
+
+      const quizzes = window.shared.getQuizzes();
+      const deckSelect = document.getElementById('study-deck-select');
+
+      quizzes.forEach((q, idx) => {
+        const opt = document.createElement('option');
+        opt.value = q.id;
+        opt.textContent = `${q.icon || '⚡'} ${q.title} (${q.questions ? q.questions.length : 0} cards)`;
+        if (idx === 0) opt.selected = true;
+        deckSelect.appendChild(opt);
+      });
+
+      let currentQuiz = quizzes[0];
+      let currentIdx = 0;
+      let isFlipped = false;
+
+      const fcWrapper = document.getElementById('flashcard-wrapper');
+      const fc3D = document.getElementById('flashcard-3d');
+      const questionText = document.getElementById('fc-question-text');
+      const answerText = document.getElementById('fc-answer-text');
+      const explanationText = document.getElementById('fc-explanation-text');
+      const categoryTag = document.getElementById('flashcard-category-tag');
+      const currentNum = document.getElementById('study-current-num');
+      const totalNum = document.getElementById('study-total-num');
+      const masteredCountEl = document.getElementById('study-mastered-count');
+      const reviewCountEl = document.getElementById('study-review-count');
+
+      let studyProgress = window.shared.studyProgress; // { quizId: { mastered: [], review: [] } }
+
+      function loadDeck(quizId) {
+        currentQuiz = quizzes.find(q => q.id === quizId) || quizzes[0];
+        currentIdx = 0;
+        isFlipped = false;
+        fcWrapper.classList.remove('flipped');
+        renderCard();
+      }
+
+      function renderCard() {
+        if (!currentQuiz || !currentQuiz.questions || currentQuiz.questions.length === 0) return;
+
+        const q = currentQuiz.questions[currentIdx];
+        categoryTag.textContent = currentQuiz.category.toUpperCase();
+        questionText.textContent = q.text;
+
+        const correctText = q.options[q.correctIndex];
+        answerText.textContent = `${String.fromCharCode(65 + q.correctIndex)}. ${correctText}`;
+        explanationText.textContent = q.explanation || "Review this topic to solidify your understanding.";
+
+        currentNum.textContent = currentIdx + 1;
+        totalNum.textContent = currentQuiz.questions.length;
+
+        const deckProg = studyProgress[currentQuiz.id] || { mastered: [], review: [] };
+        masteredCountEl.textContent = deckProg.mastered.length;
+        reviewCountEl.textContent = deckProg.review.length;
+      }
+
+      function flipCard() {
+        isFlipped = !isFlipped;
+        if (isFlipped) {
+          fcWrapper.classList.add('flipped');
+        } else {
+          fcWrapper.classList.remove('flipped');
+        }
+        window.shared.playSound('flip');
+      }
+
+      fcWrapper.addEventListener('click', flipCard);
+      document.getElementById('fc-flip-btn').addEventListener('click', flipCard);
+
+      document.getElementById('fc-prev-btn').addEventListener('click', () => {
+        if (currentIdx > 0) {
+          currentIdx--;
+          isFlipped = false;
+          fcWrapper.classList.remove('flipped');
+          renderCard();
+        }
+      });
+
+      document.getElementById('fc-next-btn').addEventListener('click', () => {
+        if (currentIdx < currentQuiz.questions.length - 1) {
+          currentIdx++;
+          isFlipped = false;
+          fcWrapper.classList.remove('flipped');
+          renderCard();
+        }
+      });
+
+      document.getElementById('fc-gotit-btn').addEventListener('click', () => {
+        const qId = currentQuiz.questions[currentIdx].id;
+        if (!studyProgress[currentQuiz.id]) {
+          studyProgress[currentQuiz.id] = { mastered: [], review: [] };
+        }
+        const prog = studyProgress[currentQuiz.id];
+        if (!prog.mastered.includes(qId)) prog.mastered.push(qId);
+        prog.review = prog.review.filter(id => id !== qId);
+
+        localStorage.setItem('quizcraft_study_progress', JSON.stringify(studyProgress));
+        window.shared.playSound('correct');
+        window.shared.showToast('Card marked as Mastered! 🎉', 'success');
+
+        // Check achievement
+        let totalMastered = 0;
+        Object.values(studyProgress).forEach(p => totalMastered += p.mastered.length);
+        if (totalMastered >= 10) {
+          window.shared.unlockAchievement('study_master', 'Flashcard Scholar', 'Mastered 10 study flashcards', '🧠');
+        }
+
+        if (currentIdx < currentQuiz.questions.length - 1) {
+          currentIdx++;
+          isFlipped = false;
+          fcWrapper.classList.remove('flipped');
+        }
+        renderCard();
+      });
+
+      document.getElementById('fc-review-btn').addEventListener('click', () => {
+        const qId = currentQuiz.questions[currentIdx].id;
+        if (!studyProgress[currentQuiz.id]) {
+          studyProgress[currentQuiz.id] = { mastered: [], review: [] };
+        }
+        const prog = studyProgress[currentQuiz.id];
+        if (!prog.review.includes(qId)) prog.review.push(qId);
+        prog.mastered = prog.mastered.filter(id => id !== qId);
+
+        localStorage.setItem('quizcraft_study_progress', JSON.stringify(studyProgress));
+        window.shared.showToast('Added to Review list.', 'info');
+
+        if (currentIdx < currentQuiz.questions.length - 1) {
+          currentIdx++;
+          isFlipped = false;
+          fcWrapper.classList.remove('flipped');
+        }
+        renderCard();
+      });
+
+      deckSelect.addEventListener('change', (e) => loadDeck(e.target.value));
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === ' ') {
+          e.preventDefault();
+          flipCard();
+        } else if (e.key === 'ArrowRight') {
+          if (currentIdx < currentQuiz.questions.length - 1) {
+            currentIdx++;
+            isFlipped = false;
+            fcWrapper.classList.remove('flipped');
+            renderCard();
+          }
+        } else if (e.key === 'ArrowLeft') {
+          if (currentIdx > 0) {
+            currentIdx--;
+            isFlipped = false;
+            fcWrapper.classList.remove('flipped');
+            renderCard();
+          }
+        }
+      });
+
+      loadDeck(quizzes[0].id);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="QuizCraft - Interactive Quiz App with smooth 3D animations, custom quiz studio, study flashcards, and performance analytics.">
+  <title>QuizCraft - Quiz Dashboard & Player</title>
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 99;"></canvas>
+
+  <div class="app-wrapper">
+    
+    <!-- GLOBAL NAVIGATION HEADER -->
+    <div id="global-header-container"></div>
+
+    <!-- MAIN VIEW CONTAINER -->
+    <main id="app-container">
+
+      <!-- ===================================================================
+           1. DASHBOARD VIEW
+           =================================================================== -->
+      <section id="dashboard-view" class="view-section active">
+        
+        <!-- Hero Banner -->
+        <div class="hero-banner tilt-card">
+          <div class="hero-badge">
+            <i class="fa-solid fa-sparkles"></i> Smooth 3D Interactive Quiz Platform
+          </div>
+          <h1 class="hero-title">Challenge Your Mind. <span>Master Any Subject.</span></h1>
+          <p class="hero-subtitle">
+            Play interactive quizzes with real-time timers, test your knowledge with 3D Flashcards, and track your achievements effortlessly.
+          </p>
+
+          <div class="hero-stats">
+            <div class="stat-item">
+              <div class="stat-value" id="stat-total-quizzes">0</div>
+              <div class="stat-label">Quizzes</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-value" id="stat-total-questions">0</div>
+              <div class="stat-label">Questions</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-value" id="stat-completed-quizzes">0</div>
+              <div class="stat-label">Attempts</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dashboard Controls -->
+        <div class="dashboard-controls">
+          <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="quiz-search-input" class="input-field" placeholder="Search quizzes by title or category...">
+          </div>
+
+          <div class="category-pills" id="category-filter-container">
+            <button class="pill-btn active" data-category="all">All Categories</button>
+            <button class="pill-btn" data-category="technology">⚡ Technology</button>
+            <button class="pill-btn" data-category="science">🚀 Science</button>
+            <button class="pill-btn" data-category="entertainment">🎬 Entertainment</button>
+            <button class="pill-btn" data-category="custom">🎨 Custom Created</button>
+          </div>
+        </div>
+
+        <!-- Quiz Cards Grid -->
+        <div class="quiz-grid" id="quiz-cards-grid">
+          <!-- Dynamically populated -->
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           2. QUIZ PLAYER VIEW
+           =================================================================== -->
+      <section id="player-view" class="view-section hidden">
+        <div class="quiz-player-container">
+          
+          <div class="player-status-header">
+            <button class="btn-icon" id="exit-quiz-btn" title="Exit Quiz">
+              <i class="fa-solid fa-arrow-left"></i>
+            </button>
+
+            <div class="player-progress-area">
+              <div class="progress-meta">
+                <span>Question <strong id="player-current-idx">1</strong> of <strong id="player-total-count">5</strong></span>
+                <span id="player-quiz-title-tag">Web Dev Mastery</span>
+              </div>
+              <div class="progress-bar-track">
+                <div class="progress-bar-fill" id="player-progress-bar"></div>
+              </div>
+            </div>
+
+            <div class="timer-widget" id="player-timer-widget">
+              <i class="fa-solid fa-clock"></i>
+              <span id="player-timer-seconds">20</span>s
+            </div>
+
+            <div class="streak-badge hidden" id="player-streak-badge">
+              <i class="fa-solid fa-fire"></i> <span id="streak-multiplier">x1.5</span>
+            </div>
+          </div>
+
+          <div class="player-card tilt-card">
+            <div class="question-text-box">
+              <h3 id="player-question-text">Loading Question...</h3>
+            </div>
+
+            <div class="options-grid" id="player-options-container"></div>
+
+            <div class="explanation-box" id="player-explanation-box">
+              <div class="explanation-title">
+                <i class="fa-solid fa-circle-info"></i> Explanation
+              </div>
+              <div class="explanation-text" id="player-explanation-text"></div>
+            </div>
+          </div>
+
+          <div class="player-controls">
+            <button class="btn btn-secondary" id="player-skip-btn">
+              Skip <i class="fa-solid fa-forward"></i>
+            </button>
+            <button class="btn btn-primary btn-lg" id="player-next-btn" disabled>
+              Next <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           3. RESULTS & ANALYTICS VIEW
+           =================================================================== -->
+      <section id="results-view" class="view-section hidden">
+        <div class="results-container" style="max-width: 900px; margin: 0 auto;">
+          
+          <div class="results-hero-card tilt-card" style="background: var(--bg-card); backdrop-filter: blur(20px); border: 1px solid var(--border-glass); border-radius: var(--radius-xl); padding: 3rem 2rem; text-align: center; margin-bottom: 2rem;">
+            
+            <div class="performance-badge" id="result-rank-badge" style="display: inline-flex; gap: 0.6rem; padding: 0.5rem 1.2rem; border-radius: var(--radius-full); background: rgba(255,255,255,0.08); font-weight: 700; margin-bottom: 1.5rem;">
+              <i class="fa-solid fa-trophy" style="color: #fbbf24;"></i> <span id="result-rank-title">Quiz Master</span>
+            </div>
+
+            <div style="font-size: 3rem; font-weight: 800; background: var(--gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent;" id="result-score-percent">0%</div>
+            <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Accuracy Score</p>
+
+            <h2 id="result-headline" style="font-size: 1.8rem; font-weight: 800; margin-bottom: 0.5rem;">Great Job!</h2>
+            <p id="result-subtext" style="color: var(--text-muted); margin-bottom: 2rem;">You completed the quiz successfully!</p>
+
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 2rem;">
+              <div class="metric-card" style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-glass); padding: 1rem; border-radius: var(--radius-md);">
+                <div id="result-points-val" style="font-size: 1.5rem; font-weight: 800; color: var(--primary-light);">0</div>
+                <div style="font-size: 0.8rem; color: var(--text-muted);">Points</div>
+              </div>
+              <div class="metric-card" style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-glass); padding: 1rem; border-radius: var(--radius-md);">
+                <div id="result-correct-val" style="font-size: 1.5rem; font-weight: 800; color: var(--success);">0</div>
+                <div style="font-size: 0.8rem; color: var(--text-muted);">Correct</div>
+              </div>
+              <div class="metric-card" style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-glass); padding: 1rem; border-radius: var(--radius-md);">
+                <div id="result-wrong-val" style="font-size: 1.5rem; font-weight: 800; color: var(--danger);">0</div>
+                <div style="font-size: 0.8rem; color: var(--text-muted);">Incorrect</div>
+              </div>
+              <div class="metric-card" style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-glass); padding: 1rem; border-radius: var(--radius-md);">
+                <div id="result-time-val" style="font-size: 1.5rem; font-weight: 800; color: var(--warning);">0s</div>
+                <div style="font-size: 0.8rem; color: var(--text-muted);">Time</div>
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+              <button class="btn btn-secondary" id="result-dashboard-btn">
+                <i class="fa-solid fa-house"></i> Return to Dashboard
+              </button>
+              <a href="analytics.html" class="btn btn-secondary">
+                <i class="fa-solid fa-chart-pie"></i> View Analytics
+              </a>
+              <button class="btn btn-primary" id="result-retake-btn">
+                <i class="fa-solid fa-rotate-right"></i> Retake Quiz
+              </button>
+            </div>
+
+          </div>
+
+          <div style="background: var(--bg-card); backdrop-filter: blur(16px); border: 1px solid var(--border-glass); border-radius: var(--radius-xl); padding: 2rem;">
+            <h3 style="font-size: 1.3rem; font-weight: 800; margin-bottom: 1.5rem;">
+              <i class="fa-solid fa-list-check" style="color: var(--primary-light);"></i> Detailed Question Review
+            </h3>
+            <div id="result-review-list" style="display: flex; flex-direction: column; gap: 1rem;"></div>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="js/quizzes.js"></script>
+  <script src="js/3d-bg.js"></script>
+  <script src="js/shared.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
